@@ -2,7 +2,10 @@
   <img width="512" height="512" alt="Logo" src="https://github.com/user-attachments/assets/b229ab22-387e-48f0-a8a0-d07633166e6c" />
 </p>
 
-# Qa-seer | قصير 
+<h1 align="center">  Qa-seer | قصير </h1>
+<p align="center">
+  <b>English</b> | <a href="README.ar.md">العربية</a>
+</p>
 
 A Web application that shortens URLs and directs users to the right destination.
 

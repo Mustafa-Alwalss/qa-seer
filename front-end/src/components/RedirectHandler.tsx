@@ -1,16 +1,19 @@
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
 import backEndCommunicator from "../utils/backEndCommunicator.ts";
-import {Container, Spinner} from "react-bootstrap";
+import {Col, Container, Row, Spinner} from "react-bootstrap";
+import Logo from "./Logo.tsx";
+import Footer from "./Footer.tsx";
+import LanguageSwitcher from "./LanguageSwitcher.tsx";
+import RedirectConfirm from "./RedirectConfirm.tsx";
 
 function RedirectHandler() {
     const { shortCode } = useParams<{ shortCode: string }>();
     const navigate = useNavigate();
-    const isChecking = true;
+    const [targetUrl, setTargetUrl] = useState<string | null>(null);
 
-    // FOR PRODUCTION.
     useEffect(() => {
-        async function checkAndRedirect() {
+        async function loadUrl() {
             if (!shortCode) {
                 navigate("/", { replace: true });
                 return;
@@ -18,50 +21,45 @@ function RedirectHandler() {
 
             try {
                 const url = await backEndCommunicator.getUrl(shortCode);
-                window.location.href = url.originalUrl;
+                setTargetUrl(url.originalUrl);
             } catch (err) {
                 const message = backEndCommunicator.extractErrorMessage(err);
                 navigate("/", { replace: true, state: { error: message } });
             }
         }
 
-        checkAndRedirect();
+        loadUrl();
     }, [shortCode, navigate]);
 
-    // FOR DEVELOPING.
-    // useEffect(() => {
-    //     let isMounted = true;
-    //
-    //     async function checkAndRedirect() {
-    //         if (!shortCode) {
-    //             navigate("/", { replace: true });
-    //             return;
-    //         }
-    //
-    //         try {
-    //             const url = await backEndCommunicator.getUrl(shortCode);
-    //             if (isMounted) {
-    //                 window.location.href = url.originalUrl;
-    //             }
-    //         } catch (err) {
-    //             if (isMounted) {
-    //                 const message = backEndCommunicator.extractErrorMessage(err);
-    //                 navigate("/", { replace: true, state: { error: message } });
-    //             }
-    //         }
-    //     }
-    //
-    //     checkAndRedirect();
-    //
-    //     return () => {
-    //         isMounted = false;
-    //     };
-    // }, [shortCode, navigate]);
+    if (!targetUrl) {
+        return (
+            <Container className="vh-100 d-flex flex-column align-items-center justify-content-center">
+                <Spinner animation="border" variant="warning" />
+            </Container>
+        );
+    }
+
     return (
-        <Container className="vh-100 d-flex flex-column align-items-center justify-content-center">
-            {isChecking && <Spinner animation="border" variant="warning" />}
+        <Container className={"vh-100 d-flex flex-column "}>
+            <LanguageSwitcher/>
+            <Row className="mt-5 ">
+                <Col className={"text-center"}>
+                    <Logo/>
+                </Col>
+            </Row>
+            <Row className={"pb-5 mb-5 flex-grow-1 align-items-center"}>
+                <Col>
+                    <RedirectConfirm
+                        originalUrl={targetUrl}
+                        onBack={() => navigate("/", { replace: true })}
+                    />
+                </Col>
+            </Row>
+            <Row>
+                <Footer/>
+            </Row>
         </Container>
     );
 }
 
-export default RedirectHandler
+export default RedirectHandler;

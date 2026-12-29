@@ -27,5 +27,10 @@
   },
   "language": {
     "switchTo": "Switch to Arabic"
+  },
+  "redirect": {
+    "confirm": "Continue",
+    "back": "Back",
+    "message": "You will be redirected to this link."
   }
 }

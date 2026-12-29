@@ -106,7 +106,7 @@ function InputField() {
                                 <FontAwesomeIcon icon={faPaperPlane}/>
                             </motion.div>
                             :
-                            <span className={"font-monospace"}>{t("input.submit")}</span>
+                            <span>{t("input.submit")}</span>
                         }
                     </motion.button>
                 </InputGroup>
